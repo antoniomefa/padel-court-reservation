@@ -11,6 +11,15 @@ fijas con disponibilidad por fecha en bloques de 1 hora; creación de reservas c
 colisiones; panel Mis Reservas con reservas futuras, historial y cancelación. Sin pagos, panel de
 administrador, notificaciones externas, reservas de más de 1 hora ni matchmaking."
 
+## Clarifications
+
+### Session 2026-12-28
+
+- Q: ¿Cuántas reservas activas puede tener un usuario al mismo tiempo? → A: Máximo 1 reserva activa; para
+  reservar otra debe esperar a que termine su bloque o cancelarla antes de que inicie.
+- Q: ¿Cuánto tiempo permanece abierta la sesión antes de tener que volver a iniciarla? → A: Vence tras 30
+  minutos sin actividad.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Registro e inicio de sesión (Priority: P1)
@@ -35,6 +44,10 @@ pantallas protegidas solo son accesibles con sesión activa.
    rechaza el acceso sin indicar si falló el correo o la contraseña.
 5. **Given** una persona sin sesión activa, **When** intenta ver la disponibilidad o reservar,
    **Then** el sistema se lo impide y le pide iniciar sesión.
+6. **Given** un usuario con 30 minutos sin actividad, **When** intenta cualquier acción protegida,
+   **Then** el sistema la rechaza y le pide iniciar sesión de nuevo.
+7. **Given** un usuario con sesión activa, **When** realiza una acción antes de cumplir 30 minutos sin
+   actividad, **Then** la sesión continúa y el plazo se reinicia.
 
 ---
 
@@ -81,8 +94,10 @@ a la vez, comprobando que solo uno lo obtiene.
    solicitudes, **Then** solo una reserva se crea y la otra se rechaza.
 4. **Given** un bloque que ya inició o pasó, **When** se intenta reservar, **Then** el sistema lo
    rechaza con un mensaje claro.
-5. **Given** un usuario que alcanzó su límite de reservas activas (FR-013), **When** intenta crear
-   otra, **Then** el sistema la rechaza y le explica el motivo.
+5. **Given** un usuario con 1 reserva activa (FR-013), **When** intenta crear otra en cualquier cancha,
+   fecha u horario, **Then** el sistema la rechaza y le explica que ya tiene una reserva activa.
+6. **Given** un usuario cuya reserva activa terminó o fue cancelada, **When** reserva un bloque
+   disponible, **Then** la reserva se crea.
 
 ---
 
@@ -109,8 +124,9 @@ cancelar una reserva futura.
 ### Edge Cases
 
 - Si el bloque inicia mientras el usuario está confirmando, la reserva se rechaza por estar en el pasado.
-- Si la sesión termina antes de confirmar, no se crea la reserva y se pide iniciar sesión de nuevo.
+- Si la sesión vence o se cierra antes de confirmar, no se crea la reserva y se pide iniciar sesión de nuevo.
 - Si un usuario confirma dos veces seguidas, se crea como máximo una reserva para ese bloque.
+- Si un usuario confirma a la vez dos bloques distintos, se crea como máximo una reserva.
 - Si una reserva inicia mientras su panel está abierto, el sistema rechaza su cancelación.
 - Si el usuario no tiene reservas, el panel muestra un mensaje de lista vacía.
 - El bloque 23:00 a 24:00 pertenece a la fecha en que inicia.
@@ -125,7 +141,8 @@ cancelar una reserva futura.
 - **FR-001**: El sistema DEBE permitir registrarse con correo electrónico y contraseña.
 - **FR-002**: El sistema DEBE rechazar correos con formato inválido o ya registrados, y contraseñas de
   menos de 8 caracteres.
-- **FR-003**: Los usuarios DEBEN poder iniciar y cerrar sesión.
+- **FR-003**: Los usuarios DEBEN poder iniciar y cerrar sesión. La sesión DEBE vencer tras 30 minutos sin
+  actividad; cada acción del usuario que consulta o modifica datos del sistema reinicia ese plazo.
 - **FR-004**: El sistema DEBE exigir una sesión activa para ver la disponibilidad y para crear, ver o
   cancelar reservas.
 - **FR-005**: Los usuarios DEBEN poder gestionar únicamente sus propias reservas.
@@ -146,10 +163,9 @@ cancelar una reserva futura.
 - **FR-011**: El sistema DEBE volver a validar la disponibilidad al confirmar y NUNCA debe registrar dos
   reservas vigentes para la misma cancha, fecha y bloque, ni siquiera ante solicitudes simultáneas.
 - **FR-012**: Cada reserva DEBE cubrir exactamente un bloque entero de 1 hora que aún no haya iniciado.
-- **FR-013**: El sistema DEBE limitar las reservas activas por usuario a
-  [NEEDS CLARIFICATION: la descripción pide "una reserva activa a la vez", pero también indica que quien
-  quiera 2 horas haga 2 reservas independientes. ¿Qué regla prevalece?]. Una reserva está activa desde
-  que se crea hasta que termina su bloque o se cancela.
+- **FR-013**: El sistema DEBE permitir como máximo 1 reserva activa por usuario, incluso ante
+  solicitudes simultáneas. Una reserva está activa desde que se crea hasta que termina su bloque
+  o se cancela.
 
 **Mis Reservas**
 

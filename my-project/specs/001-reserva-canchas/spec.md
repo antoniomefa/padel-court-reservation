@@ -81,8 +81,10 @@ a la vez, comprobando que solo uno lo obtiene.
    solicitudes, **Then** solo una reserva se crea y la otra se rechaza.
 4. **Given** un bloque que ya inició o pasó, **When** se intenta reservar, **Then** el sistema lo
    rechaza con un mensaje claro.
-5. **Given** un usuario que alcanzó su límite de reservas activas (FR-013), **When** intenta crear
-   otra, **Then** el sistema la rechaza y le explica el motivo.
+5. **Given** un usuario con una reserva activa, **When** intenta crear otra en cualquier cancha o fecha,
+   **Then** el sistema la rechaza y le explica que solo puede tener una reserva activa a la vez.
+6. **Given** un usuario cuya reserva terminó o fue cancelada, **When** reserva un bloque disponible,
+   **Then** la reserva se crea.
 
 ---
 
@@ -111,6 +113,8 @@ cancelar una reserva futura.
 - Si el bloque inicia mientras el usuario está confirmando, la reserva se rechaza por estar en el pasado.
 - Si la sesión termina antes de confirmar, no se crea la reserva y se pide iniciar sesión de nuevo.
 - Si un usuario confirma dos veces seguidas, se crea como máximo una reserva para ese bloque.
+- Si un usuario confirma dos bloques distintos a la vez, por ejemplo desde dos pestañas, solo se crea una
+  reserva.
 - Si una reserva inicia mientras su panel está abierto, el sistema rechaza su cancelación.
 - Si el usuario no tiene reservas, el panel muestra un mensaje de lista vacía.
 - El bloque 23:00 a 24:00 pertenece a la fecha en que inicia.
@@ -146,10 +150,9 @@ cancelar una reserva futura.
 - **FR-011**: El sistema DEBE volver a validar la disponibilidad al confirmar y NUNCA debe registrar dos
   reservas vigentes para la misma cancha, fecha y bloque, ni siquiera ante solicitudes simultáneas.
 - **FR-012**: Cada reserva DEBE cubrir exactamente un bloque entero de 1 hora que aún no haya iniciado.
-- **FR-013**: El sistema DEBE limitar las reservas activas por usuario a
-  [NEEDS CLARIFICATION: la descripción pide "una reserva activa a la vez", pero también indica que quien
-  quiera 2 horas haga 2 reservas independientes. ¿Qué regla prevalece?]. Una reserva está activa desde
-  que se crea hasta que termina su bloque o se cancela.
+- **FR-013**: El sistema DEBE permitir como máximo una reserva activa por usuario, en cualquier cancha y
+  fecha, incluso ante solicitudes simultáneas del mismo usuario. Una reserva está activa desde que se
+  crea hasta que termina su bloque o se cancela.
 
 **Mis Reservas**
 
@@ -168,7 +171,8 @@ cancelar una reserva futura.
 - Pasarela de pagos; el pago se maneja presencialmente en el club.
 - Panel de administrador para agregar, editar o eliminar canchas.
 - Notificaciones externas por correo, SMS o WhatsApp.
-- Reservas de más de 1 hora continua en una sola acción.
+- Reservas de más de 1 hora continua. Tampoco se pueden encadenar 2 reservas de antemano, porque cada
+  usuario solo puede tener una activa (FR-013).
 - Matchmaking para buscar compañeros de juego y torneos.
 
 ### Key Entities
@@ -191,6 +195,13 @@ cancelar una reserva futura.
   consultas.
 - **SC-005**: El 100 % de los intentos sin sesión activa o sobre reservas ajenas son rechazados.
 - **SC-006**: El 100 % de los rechazos de reserva muestran un motivo comprensible sin detalles técnicos.
+
+## Clarifications
+
+### Session 2026-12-28
+
+- Q: ¿Cuántas reservas activas puede tener un usuario a la vez? → A: Una sola. Esta regla prevalece sobre
+  la indicación original de hacer 2 reservas independientes para jugar 2 horas.
 
 ## Assumptions
 
